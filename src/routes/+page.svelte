@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { booksStore } from '$lib/stores/books.svelte';
 	import type { Book } from '$lib/types/book';
 	import Fuse from 'fuse.js';
@@ -27,11 +26,7 @@
 	import DataTable from '$lib/components/DataTable.svelte';
 	import TablePagination from '$lib/components/TablePagination.svelte';
 
-	onMount(() => {
-		if (booksStore.data.length === 0) {
-			booksStore.load();
-		}
-	});
+
 
 	// Filters State
 	let filters = $state({
@@ -170,8 +165,6 @@
 	const tableStore = createSvelteTable(optionsStore);
 </script>
 
-<div class="min-h-screen bg-gray-50 font-sans text-gray-900">
-	<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
 		<header class="mb-8">
 			<h1 class="text-3xl font-bold tracking-tight text-gray-900">Katalog Buku BSE</h1>
 			<p class="mt-2 text-sm text-gray-600">
@@ -299,5 +292,4 @@
 				<TablePagination table={$tableStore} />
 			</div>
 		{/if}
-	</div>
-</div>
+

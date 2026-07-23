@@ -301,3 +301,89 @@ Sebelum dianggap selesai, agent **wajib** memverifikasi semua poin ini:
 - ❌ Filter kolom hardcode (misal daftar level di-hardcode `["SD/MI","SMP/MTs"]`) alih-alih di-generate dari data.
 - ❌ Menyembunyikan tombol pagination yang disabled (harus tetap terlihat, hanya dinonaktifkan).
 - ❌ Menulis logic filtering/sorting langsung di dalam `.svelte` file tanpa pemisahan ke module terpisah.
+
+---
+
+## 14. Fitur Tambahan: Kalender Rilis BSE (berdasarkan `created_at`)
+
+### 14.1 Tujuan
+
+Menampilkan **kapan** buku-buku ditambahkan/dirilis ke sistem, dalam bentuk kalender bulanan, sebagai pelengkap datatable (bukan pengganti). User bisa melihat pola rilis (misal: hari-hari dengan banyak buku baru) dan melompat ke daftar buku pada tanggal tertentu.
+
+### 14.2 Sumber & Agregasi Data
+
+1. **[WAJIB]** Gunakan field `created_at` (format `"YYYY-MM-DD HH:mm:ss"`), **bukan** `published_year`. Ambil **hanya bagian tanggal** (`YYYY-MM-DD`), abaikan komponen jam — jangan lakukan konversi timezone (treat as local/naive date, karena data historis, bukan real-time event).
+2. **[WAJIB]** Buat fungsi murni di `src/lib/table/calendar-utils.ts`:
+   ```ts
+   export function groupByDate(books: Book[]): Map<string, Book[]> {
+     // key: "YYYY-MM-DD", value: array buku dengan created_at pada tanggal itu
+     // abaikan buku dengan created_at null/invalid, catat di console.warn saat dev saja
+   }
+   ```
+3. **[WAJIB]** Turunan ini (`Map<string, Book[]>`) dihitung dengan `$derived` dari `booksStore.data`, **dihitung sekali**, bukan setiap render kalender pindah bulan.
+4. **[WAJIB]** Buku dengan `created_at: null` atau format tidak valid **tidak ditampilkan** di kalender, tapi tetap harus tetap muncul normal di datatable utama (jangan buang dari dataset global).
+
+### 14.3 Struktur Route & Navigasi
+
+1. **[WAJIB]** Buat route baru `src/routes/kalender/+page.svelte` (halaman terpisah dari datatable), dan tambahkan link navigasi utama (`"Tabel"` / `"Kalender Rilis"`) di layout (`+layout.svelte`) — misalnya tab atau navbar sederhana, aktif-state jelas untuk halaman yang sedang dibuka.
+2. **[WAJIB]** Kalender **reuse** `booksStore` yang sama (jangan fetch API kedua kali) — pastikan `booksStore.load()` idempotent (tidak fetch ulang kalau data sudah ada), cukup panggil di root layout `onMount` sekali.
+3. **[REKOMENDASI]** State bulan/tahun aktif disinkronkan ke URL query (`/kalender?bulan=7&tahun=2026`) agar bisa di-share/refresh.
+
+### 14.4 Tampilan Kalender (Grid Bulanan)
+
+1. **[WAJIB]** Grid 7 kolom (Minggu–Sabtu, mulai dari Senin **[REKOMENDASI]** mengikuti konvensi Indonesia) × 5–6 baris sesuai jumlah minggu di bulan tersebut. Tanggal dari bulan sebelum/sesudah yang mengisi sel kosong di awal/akhir grid ditampilkan **redup/muted** dan tidak diklik.
+2. **[WAJIB]** Setiap sel tanggal yang punya rilis menampilkan **indikator jumlah** (badge angka, contoh: `+3`) dan/atau **intensitas warna** (semakin banyak rilis pada tanggal itu, semakin pekat warnanya) — mirip pola "contribution graph" tapi tetap harus tetap accessible (jangan hanya mengandalkan warna, sertakan angka).
+3. **[WAJIB]** Tanggal hari ini (`today`) diberi penanda visual berbeda (misal outline/ring), terlepas dari ada rilis atau tidak.
+4. **[WAJIB]** Header kalender: tombol navigasi **‹ Bulan Sebelumnya** / **Bulan Berikutnya ›**, judul bulan-tahun aktif (contoh: `"Juli 2026"`), dan tombol **"Hari Ini"** untuk kembali cepat ke bulan berjalan.
+5. **[REKOMENDASI]** Tambahkan dropdown pilih tahun langsung (selain navigasi per-bulan) untuk lompat cepat ke tahun-tahun awal data (hindari user harus klik "bulan sebelumnya" puluhan kali).
+6. **[WAJIB]** Sel tanggal **tanpa rilis** tetap ditampilkan (bukan disembunyikan), namun tidak clickable/tidak ada hover-state aktif, agar jelas dibedakan dari tanggal yang punya data.
+
+### 14.5 Interaksi — Klik Tanggal
+
+1. **[WAJIB]** Klik tanggal yang punya rilis membuka **panel/drawer** (bukan modal penuh layar) di sisi kanan (desktop) atau bottom-sheet (mobile), berisi daftar ringkas buku pada tanggal tersebut: cover kecil, judul, jenjang, mapel.
+2. **[WAJIB]** Panel punya tombol close (×) dan bisa ditutup dengan `Escape` atau klik di luar area panel.
+3. **[WAJIB]** Setiap item di panel adalah link/tombol menuju detail atau membuka `attachment` (PDF) di tab baru — konsisten dengan kolom "Aksi" di datatable utama.
+4. **[REKOMENDASI]** Sediakan tombol **"Lihat semua di tabel"** pada panel, yang menavigasi ke `/` (halaman tabel) dengan filter tanggal/rentang tanggal otomatis ter-apply (state lintas halaman via URL query atau store sementara).
+
+### 14.6 Legend & Aksesibilitas
+
+1. **[WAJIB]** Sertakan **legend** kecil di bawah/atas kalender menjelaskan skala warna intensitas (misal: "Sedikit → Banyak rilis").
+2. **[WAJIB]** Setiap sel tanggal adalah elemen `<button>` (bukan `<div onclick>`) dengan `aria-label` deskriptif, contoh: `"16 Juli 2026, 3 buku dirilis"`.
+3. **[WAJIB]** Navigasi kalender bisa dilakukan via keyboard: `Tab` untuk pindah antar tanggal fokus, `Enter`/`Space` untuk membuka panel tanggal terpilih.
+
+### 14.7 State Loading/Empty/Error
+
+1. **[WAJIB]** Selama `booksStore.loading === true`, tampilkan skeleton grid kalender (kotak abu-abu berdenyut), bukan kalender kosong.
+2. **[WAJIB]** Jika error fetch, tampilkan `ErrorState` yang sama seperti di halaman tabel (reuse komponen, jangan duplikat).
+3. **[WAJIB]** Jika bulan yang sedang dilihat tidak punya rilis sama sekali, tampilkan pesan kecil non-intrusive di atas grid (misal: `"Tidak ada buku dirilis pada bulan ini"`), grid tetap ditampilkan kosong (bukan disembunyikan total).
+
+### 14.8 Struktur Komponen Tambahan
+
+```
+src/lib/components/
+  calendar/
+    CalendarView.svelte       // grid utama + header navigasi
+    CalendarDayCell.svelte    // 1 sel tanggal
+    CalendarLegend.svelte
+    DateReleasePanel.svelte   // panel/drawer daftar buku per tanggal
+    CalendarSkeleton.svelte
+src/lib/table/calendar-utils.ts  // groupByDate(), getMonthGrid(), dsb (pure functions, harus unit-testable)
+```
+
+### 14.9 Checklist Tambahan (Definition of Done — Kalender)
+
+- [ ] `created_at` di-parse jadi tanggal lokal tanpa pergeseran timezone yang salah
+- [ ] Grid bulan menampilkan jumlah hari yang benar termasuk sel redup dari bulan sebelum/sesudah
+- [ ] Indikator jumlah rilis akurat dan konsisten dengan data di datatable (spot-check silang)
+- [ ] Klik tanggal membuka panel dengan daftar buku yang benar, bisa ditutup dengan Escape/klik luar/tombol close
+- [ ] Navigasi bulan (prev/next/today/pilih tahun) berfungsi dan tidak error di batas data (bulan tanpa `created_at` sama sekali)
+- [ ] Keyboard navigation & `aria-label` per sel tanggal berfungsi
+- [ ] Loading skeleton, empty-per-bulan, dan error state tampil sesuai kondisi
+- [ ] Tidak melakukan fetch API kedua kalinya (reuse `booksStore`)
+
+### 14.10 Anti-Pattern Tambahan (Kalender)
+
+- ❌ Menghitung ulang `groupByDate()` setiap kali user pindah bulan (harus dihitung sekali dari seluruh dataset, lalu navigasi bulan hanya mengubah "jendela tampilan").
+- ❌ Menggunakan warna sebagai satu-satunya indikator jumlah rilis tanpa angka/label (gagal aksesibilitas).
+- ❌ Modal full-screen untuk daftar buku per tanggal (gunakan panel/drawer agar konteks kalender tetap terlihat).
+- ❌ Memfilter/menghapus buku dengan `created_at` invalid dari dataset global hanya karena tidak muncul di kalender.
