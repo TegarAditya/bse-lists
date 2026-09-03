@@ -1,18 +1,12 @@
 <script lang="ts">
-	import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-svelte';
-	import type { DateInfo } from '$lib/table/calendar-utils';
+	import { ChevronLeft, ChevronRight } from 'lucide-svelte';
 	import type { Book } from '$lib/types/book';
 	import CalendarDayCell from './CalendarDayCell.svelte';
 	import CalendarLegend from './CalendarLegend.svelte';
 	import DateReleasePanel from './DateReleasePanel.svelte';
 	import { getMonthGrid } from '$lib/table/calendar-utils';
 
-	let {
-		year,
-		month,
-		groupedBooks,
-		onNavigate
-	} = $props<{
+	let { year, month, groupedBooks, onNavigate } = $props<{
 		year: number;
 		month: number;
 		groupedBooks: Map<string, Book[]>;
@@ -36,16 +30,6 @@
 		}
 	}
 
-	function goToToday() {
-		const today = new Date();
-		onNavigate(today.getFullYear(), today.getMonth());
-	}
-
-	function handleYearChange(e: Event) {
-		const target = e.target as HTMLSelectElement;
-		onNavigate(Number(target.value), month);
-	}
-
 	// Calculate Grid
 	let grid = $derived(getMonthGrid(year, month));
 
@@ -64,69 +48,78 @@
 	}
 
 	const months = [
-		'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-		'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+		'Januari',
+		'Februari',
+		'Maret',
+		'April',
+		'Mei',
+		'Juni',
+		'Juli',
+		'Agustus',
+		'September',
+		'Oktober',
+		'November',
+		'Desember'
 	];
 	const daysOfWeek = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
-	// Generate a list of years for the dropdown (e.g. 2010 to current year + 1)
-	let currentYear = new Date().getFullYear();
-	let yearOptions = Array.from({ length: currentYear - 2010 + 2 }, (_, i) => 2010 + i);
-	
 	// Check if the current month has any releases
 	let hasReleasesThisMonth = $derived(
-		grid.some(d => d.isCurrentMonth && groupedBooks.has(d.dateString))
+		grid.some((d) => d.isCurrentMonth && groupedBooks.has(d.dateString))
 	);
 </script>
 
-<div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+<div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
 	<!-- Calendar Header -->
-	<div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
-		<div class="flex flex-col items-start">
-			<h2 class="text-xl font-bold text-gray-900 flex items-center gap-2">
-				<CalendarIcon size={24} class="text-indigo-600" />
-				{months[month]} {year}
-			</h2>
-			<p class="text-sm text-gray-500 mt-1">
-				Menampilkan kalender tanggal rilis buku
-			</p>
-		</div>
-
-		<div class="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-2 sm:pb-0">
-			<button
-				type="button"
-				onclick={goToToday}
-				class="whitespace-nowrap px-3 py-1.5 text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors"
-			>
-				Bulan Ini
-			</button>
-
-			<div class="h-6 w-px bg-gray-300 mx-1"></div>
-
+	<div class="mb-6 flex flex-col items-center justify-center gap-4 sm:flex-row">
+		<div
+			class="mt-4 flex w-full items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-1 sm:mt-0 sm:w-auto sm:justify-start"
+		>
 			<button
 				type="button"
 				onclick={prevMonth}
-				class="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
+				class="rounded-md p-1.5 text-gray-500 transition-all hover:bg-white hover:text-indigo-600 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
 				aria-label="Bulan Sebelumnya"
 			>
 				<ChevronLeft size={20} />
 			</button>
 
-			<select
-				value={year}
-				onchange={handleYearChange}
-				class="block w-24 rounded-md border border-gray-300 py-1.5 pl-3 pr-8 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-				aria-label="Pilih Tahun"
+			<div
+				class="relative flex h-8 w-32 items-center justify-center rounded-md transition-all focus-within:ring-2 focus-within:ring-indigo-500 hover:bg-white hover:shadow-sm"
 			>
-				{#each yearOptions as yr}
-					<option value={yr}>{yr}</option>
-				{/each}
-			</select>
+				<div
+					class="pointer-events-none text-center text-sm font-bold tracking-wider text-gray-800 uppercase"
+				>
+					{months[month].substring(0, 3)}
+					{year}
+				</div>
+				<input
+					type="month"
+					class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+					value={`${year}-${String(month + 1).padStart(2, '0')}`}
+					onclick={(e) => {
+						try {
+							e.currentTarget.showPicker();
+						} catch (err) {
+							// Ignored if browser doesn't support showPicker
+							console.log(err);
+						}
+					}}
+					onchange={(e) => {
+						const val = (e.target as HTMLInputElement).value;
+						if (val) {
+							const [y, m] = val.split('-');
+							onNavigate(Number(y), Number(m) - 1);
+						}
+					}}
+					title="Pilih Bulan dan Tahun"
+				/>
+			</div>
 
 			<button
 				type="button"
 				onclick={nextMonth}
-				class="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
+				class="rounded-md p-1.5 text-gray-500 transition-all hover:bg-white hover:text-indigo-600 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
 				aria-label="Bulan Berikutnya"
 			>
 				<ChevronRight size={20} />
@@ -135,17 +128,21 @@
 	</div>
 
 	{#if !hasReleasesThisMonth}
-		<div class="mb-4 text-center rounded-lg bg-yellow-50 py-2.5 px-4 text-sm text-yellow-800 border border-yellow-200">
+		<div
+			class="mb-4 rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-2.5 text-center text-sm text-yellow-800"
+		>
 			Tidak ada buku yang dirilis pada bulan ini.
 		</div>
 	{/if}
 
 	<!-- Calendar Grid -->
-	<div class="ring-1 ring-black ring-opacity-5 rounded-lg overflow-hidden border-b border-gray-200">
+	<div class="ring-opacity-5 overflow-hidden rounded-lg border-b border-gray-200 ring-1 ring-black">
 		<div class="grid grid-cols-7 gap-px bg-gray-200">
 			<!-- Days Header -->
-			{#each daysOfWeek as day}
-				<div class="bg-gray-50 py-2 text-center text-xs font-semibold uppercase tracking-wider text-gray-700">
+			{#each daysOfWeek as day (day)}
+				<div
+					class="bg-gray-50 py-2 text-center text-xs font-semibold tracking-wider text-gray-700 uppercase"
+				>
 					{day}
 				</div>
 			{/each}
@@ -153,10 +150,10 @@
 			<!-- Days Cells -->
 			{#each grid as dayInfo (dayInfo.dateString)}
 				<div class="bg-white">
-					<CalendarDayCell 
-						day={dayInfo} 
-						books={groupedBooks.get(dayInfo.dateString) || []} 
-						onClick={handleDayClick} 
+					<CalendarDayCell
+						day={dayInfo}
+						books={groupedBooks.get(dayInfo.dateString) || []}
+						onClick={handleDayClick}
 					/>
 				</div>
 			{/each}
@@ -166,9 +163,9 @@
 	<CalendarLegend />
 </div>
 
-<DateReleasePanel 
-	isOpen={selectedDate !== null} 
-	dateString={selectedDate || ''} 
-	books={selectedBooks} 
-	onClose={closeDrawer} 
+<DateReleasePanel
+	isOpen={selectedDate !== null}
+	dateString={selectedDate || ''}
+	books={selectedBooks}
+	onClose={closeDrawer}
 />
