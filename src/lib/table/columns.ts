@@ -4,6 +4,7 @@ import BookImageCell from '../components/BookImageCell.svelte';
 import BookTitleCell from '../components/BookTitleCell.svelte';
 import BookStatusCell from '../components/BookStatusCell.svelte';
 import BookActionCell from '../components/BookActionCell.svelte';
+import BookQrCell from '../components/BookQrCell.svelte';
 
 export const columns: ColumnDef<Book>[] = [
 	{
@@ -125,6 +126,19 @@ export const columns: ColumnDef<Book>[] = [
 			component: BookActionCell,
 			props: {
 				attachment: info.getValue() as string
+			}
+		})
+	},
+	{
+		id: 'qr',
+		header: 'Lihat QR',
+		accessorKey: 'isbn',
+		enableSorting: false,
+		enableColumnFilter: false,
+		cell: (info) => ({
+			component: BookQrCell,
+			props: {
+				isbn: info.getValue() as string
 			}
 		})
 	}
