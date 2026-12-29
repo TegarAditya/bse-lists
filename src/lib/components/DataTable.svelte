@@ -33,13 +33,14 @@
 									: 'none'}
 						>
 							{#if !header.isPlaceholder}
-								{@const headerContent =
+								{const headerContent = $derived(
 									typeof header.column.columnDef.header === 'function'
 										? header.column.columnDef.header(header.getContext())
-										: header.column.columnDef.header}
+										: header.column.columnDef.header
+								)}
 								<div class="flex items-center gap-1.5">
 									{#if headerContent && typeof headerContent === 'object' && headerContent.component}
-										{@const Comp = headerContent.component}
+										{const Comp = $derived(headerContent.component)}
 										<Comp {...headerContent.props} />
 									{:else}
 										{headerContent}
@@ -77,13 +78,14 @@
 					.join('-'))}
 				<tr class="transition-colors hover:bg-indigo-50/50">
 					{#each row.getVisibleCells() as cell (cell.id)}
-						{@const cellContent =
+						{const cellContent = $derived(
 							typeof cell.column.columnDef.cell === 'function'
 								? cell.column.columnDef.cell(cell.getContext())
-								: cell.column.columnDef.cell}
+								: cell.column.columnDef.cell
+						)}
 						<td class="px-4 py-3 align-middle text-sm text-gray-700">
 							{#if cellContent && typeof cellContent === 'object' && cellContent.component}
-								{@const Comp = cellContent.component}
+								{const Comp = $derived(cellContent.component)}
 								<Comp {...cellContent.props} />
 							{:else}
 								{cellContent}
