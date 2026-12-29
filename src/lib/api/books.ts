@@ -10,7 +10,7 @@ export class ApiError extends Error {
 export async function fetchBooks(): Promise<Book[]> {
 	try {
 		const response = await fetch(
-			'https://api.buku.cloudapp.web.id/api/catalogue/getPenggerakTextBooks?limit=2000&offset=0'
+			'https://buku.kemendikdasmen.go.id/service/api/catalogue/getPenggerakTextBooks?limit=2000&offset=0'
 		);
 
 		if (!response.ok) {
