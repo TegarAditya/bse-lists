@@ -32,10 +32,12 @@
 		type="button"
 		onclick={() => onClick(day.dateString, books)}
 		aria-label="{day.dateString}, {count} buku dirilis"
-		class="min-h-20 sm:min-h-25 w-full p-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 {intensityClass} {isMuted ? 'opacity-50' : 'opacity-100'}"
+		class="min-h-20 w-full p-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-inset sm:min-h-25 {intensityClass} {isMuted
+			? 'opacity-50'
+			: 'opacity-100'}"
 	>
 		<div class="flex h-full flex-col justify-between">
-			<div class="flex justify-between items-start w-full">
+			<div class="flex w-full items-start justify-between">
 				<span
 					class="text-sm font-semibold {isToday
 						? 'flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-white'
@@ -43,24 +45,26 @@
 				>
 					{day.date.getDate()}
 				</span>
-				
-				<span class="inline-flex items-center justify-center rounded-full bg-white/90 px-2 py-0.5 text-xs font-bold text-indigo-700 shadow-sm ring-1 ring-inset ring-indigo-500/20">
+
+				<span
+					class="inline-flex items-center justify-center rounded-full bg-white/90 px-2 py-0.5 text-xs font-bold text-indigo-700 shadow-sm ring-1 ring-indigo-500/20 ring-inset"
+				>
 					+{count}
 				</span>
 			</div>
-			
-			<div class="mt-2 hidden sm:block text-xs font-medium opacity-90 truncate">
+
+			<div class="mt-2 hidden truncate text-xs font-medium opacity-90 sm:block">
 				{count} buku
 			</div>
 		</div>
 	</button>
 {:else}
 	<div
-		class="min-h-20 sm:min-h-25 w-full p-2 text-left bg-white {isMuted
+		class="min-h-20 w-full bg-white p-2 text-left sm:min-h-25 {isMuted
 			? 'bg-gray-50 text-gray-400'
 			: 'text-gray-900'}"
 	>
-		<div class="flex justify-between items-start">
+		<div class="flex items-start justify-between">
 			<span
 				class="text-sm {isToday
 					? 'flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 font-semibold text-white'

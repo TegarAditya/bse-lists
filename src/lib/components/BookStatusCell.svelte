@@ -8,6 +8,8 @@
 	);
 </script>
 
-<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border capitalize {colorClass}">
+<span
+	class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium capitalize {colorClass}"
+>
 	{status}
 </span>

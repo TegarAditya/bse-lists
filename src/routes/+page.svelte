@@ -26,8 +26,6 @@
 	import DataTable from '$lib/components/DataTable.svelte';
 	import TablePagination from '$lib/components/TablePagination.svelte';
 
-
-
 	// Filters State
 	let filters = $state({
 		level: [] as string[],
@@ -84,7 +82,9 @@
 			const val = item[key];
 			if (val) set.add(val as string);
 		}
-		return Array.from(set).sort(new Intl.Collator('id', { numeric: true, sensitivity: 'base' }).compare);
+		return Array.from(set).sort(
+			new Intl.Collator('id', { numeric: true, sensitivity: 'base' }).compare
+		);
 	}
 
 	let filterOptions = $derived({
@@ -165,131 +165,128 @@
 	const tableStore = createSvelteTable(optionsStore);
 </script>
 
-		<header class="mb-8">
-			<h1 class="text-3xl font-bold tracking-tight text-gray-900">Katalog Buku BSE</h1>
-			<p class="mt-2 text-sm text-gray-600">
-				Cari dan filter koleksi buku sekolah elektronik dengan mudah dan cepat.
-			</p>
-		</header>
+<header class="mb-8">
+	<h1 class="text-3xl font-bold tracking-tight text-gray-900">Katalog Buku BSE</h1>
+	<p class="mt-2 text-sm text-gray-600">
+		Cari dan filter koleksi buku sekolah elektronik dengan mudah dan cepat.
+	</p>
+</header>
 
-		{#if booksStore.loading}
-			<TableSkeleton />
-		{:else if booksStore.error}
-			<ErrorState message={booksStore.error} onRetry={() => booksStore.load()} />
-		{:else}
-			<!-- Toolbar -->
-			<div
-				class="relative z-20 space-y-4 rounded-t-xl border border-b-0 border-gray-200 bg-white p-4"
-			>
-				<TableToolbar
-					table={$tableStore}
-					bind:searchTerm
-					onSearchChange={handleSearchChange}
-					{hasActiveFilters}
-					onResetAll={resetAllFilters}
-				/>
+{#if booksStore.loading}
+	<TableSkeleton />
+{:else if booksStore.error}
+	<ErrorState message={booksStore.error} onRetry={() => booksStore.load()} />
+{:else}
+	<!-- Toolbar -->
+	<div class="relative z-20 space-y-4 rounded-t-xl border border-b-0 border-gray-200 bg-white p-4">
+		<TableToolbar
+			table={$tableStore}
+			bind:searchTerm
+			onSearchChange={handleSearchChange}
+			{hasActiveFilters}
+			onResetAll={resetAllFilters}
+		/>
 
-				<!-- Column Filters -->
-				<div class="flex flex-wrap gap-2 border-t border-gray-100 pt-2">
-					<ColumnFilter
-						label="Jenjang"
-						options={filterOptions.level}
-						value={filters.level}
-						onChange={(val) => {
-							filters.level = val;
-							resetPagination();
-						}}
-					/>
-					<ColumnFilter
-						label="Kelas"
-						options={filterOptions.class}
-						value={filters.class}
-						onChange={(val) => {
-							filters.class = val;
-							resetPagination();
-						}}
-					/>
-					<ColumnFilter
-						label="Mapel"
-						options={filterOptions.subject}
-						value={filters.subject}
-						onChange={(val) => {
-							filters.subject = val;
-							resetPagination();
-						}}
-					/>
-					<ColumnFilter
-						label="Kurikulum"
-						options={filterOptions.curriculum}
-						value={filters.curriculum}
-						onChange={(val) => {
-							filters.curriculum = val;
-							resetPagination();
-						}}
-					/>
-					<ColumnFilter
-						label="Penerbit"
-						options={filterOptions.publisher}
-						value={filters.publisher}
-						onChange={(val) => {
-							filters.publisher = val;
-							resetPagination();
-						}}
-					/>
-					<ColumnFilter
-						label="Status"
-						options={filterOptions.status}
-						value={filters.status}
-						onChange={(val) => {
-							filters.status = val;
-							resetPagination();
-						}}
-					/>
-				</div>
+		<!-- Column Filters -->
+		<div class="flex flex-wrap gap-2 border-t border-gray-100 pt-2">
+			<ColumnFilter
+				label="Jenjang"
+				options={filterOptions.level}
+				value={filters.level}
+				onChange={(val) => {
+					filters.level = val;
+					resetPagination();
+				}}
+			/>
+			<ColumnFilter
+				label="Kelas"
+				options={filterOptions.class}
+				value={filters.class}
+				onChange={(val) => {
+					filters.class = val;
+					resetPagination();
+				}}
+			/>
+			<ColumnFilter
+				label="Mapel"
+				options={filterOptions.subject}
+				value={filters.subject}
+				onChange={(val) => {
+					filters.subject = val;
+					resetPagination();
+				}}
+			/>
+			<ColumnFilter
+				label="Kurikulum"
+				options={filterOptions.curriculum}
+				value={filters.curriculum}
+				onChange={(val) => {
+					filters.curriculum = val;
+					resetPagination();
+				}}
+			/>
+			<ColumnFilter
+				label="Penerbit"
+				options={filterOptions.publisher}
+				value={filters.publisher}
+				onChange={(val) => {
+					filters.publisher = val;
+					resetPagination();
+				}}
+			/>
+			<ColumnFilter
+				label="Status"
+				options={filterOptions.status}
+				value={filters.status}
+				onChange={(val) => {
+					filters.status = val;
+					resetPagination();
+				}}
+			/>
+		</div>
 
-				<!-- Active Filter Chips -->
-				{#if Object.values(filters).some((arr) => arr.length > 0)}
-					<div class="flex flex-wrap gap-2 pt-2">
-						{#each Object.entries(filters) as [key, values] (key)}
-							{#each values as val (val)}
-								<span
-									class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700"
-								>
-									<span class="font-semibold capitalize">{key}:</span>
-									{val}
-									<button
-										type="button"
-										class="rounded-full text-indigo-400 hover:text-indigo-600 focus-visible:ring-1 focus-visible:ring-indigo-500 focus-visible:outline-none"
-										onclick={() => removeFilter(key as keyof typeof filters, val)}
-										aria-label="Hapus filter {val}"
-									>
-										<X size={14} />
-									</button>
-								</span>
-							{/each}
-						{/each}
-					</div>
-				{/if}
-			</div>
-
-			<!-- Data Table -->
-			{#if finalData.length === 0}
-				<div class="border-x border-gray-200 bg-white">
-					<EmptyState onReset={resetAllFilters} />
-				</div>
-			{:else}
-				<div
-					class="border-x border-gray-200 bg-white transition-opacity duration-200 {booksStore.loading
-						? 'opacity-50'
-						: 'opacity-100'}"
-				>
-					<DataTable table={$tableStore} />
-				</div>
-			{/if}
-
-			<!-- Pagination -->
-			<div class="overflow-hidden rounded-b-xl border border-gray-200 bg-white">
-				<TablePagination table={$tableStore} />
+		<!-- Active Filter Chips -->
+		{#if Object.values(filters).some((arr) => arr.length > 0)}
+			<div class="flex flex-wrap gap-2 pt-2">
+				{#each Object.entries(filters) as [key, values] (key)}
+					{#each values as val (val)}
+						<span
+							class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700"
+						>
+							<span class="font-semibold capitalize">{key}:</span>
+							{val}
+							<button
+								type="button"
+								class="rounded-full text-indigo-400 hover:text-indigo-600 focus-visible:ring-1 focus-visible:ring-indigo-500 focus-visible:outline-none"
+								onclick={() => removeFilter(key as keyof typeof filters, val)}
+								aria-label="Hapus filter {val}"
+							>
+								<X size={14} />
+							</button>
+						</span>
+					{/each}
+				{/each}
 			</div>
 		{/if}
+	</div>
 
+	<!-- Data Table -->
+	{#if finalData.length === 0}
+		<div class="border-x border-gray-200 bg-white">
+			<EmptyState onReset={resetAllFilters} />
+		</div>
+	{:else}
+		<div
+			class="border-x border-gray-200 bg-white transition-opacity duration-200 {booksStore.loading
+				? 'opacity-50'
+				: 'opacity-100'}"
+		>
+			<DataTable table={$tableStore} />
+		</div>
+	{/if}
+
+	<!-- Pagination -->
+	<div class="overflow-hidden rounded-b-xl border border-gray-200 bg-white">
+		<TablePagination table={$tableStore} />
+	</div>
+{/if}

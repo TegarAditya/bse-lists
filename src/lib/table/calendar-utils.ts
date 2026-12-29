@@ -20,7 +20,7 @@ export function groupByDate(books: Book[]): Map<string, Book[]> {
 
 		// Extract "YYYY-MM-DD" natively from "YYYY-MM-DD HH:mm:ss" without parsing Date objects.
 		const dateString = book.created_at.split(' ')[0];
-		
+
 		// Validasi format string sangat dasar "YYYY-MM-DD"
 		if (!dateString || dateString.length !== 10) {
 			console.warn(`Format created_at tidak valid untuk buku: ${book.title}`);
@@ -39,7 +39,7 @@ export function groupByDate(books: Book[]): Map<string, Book[]> {
 /**
  * Menghasilkan data grid kalender bulanan (termasuk pad dari bulan sebelumnya/sesudahnya).
  * Konvensi grid: 7 kolom, dimulai dari Senin.
- * 
+ *
  * @param year Tahun yang aktif
  * @param month Bulan yang aktif (0-11, sesuai Date.getMonth)
  */
@@ -53,7 +53,7 @@ export function getMonthGrid(year: number, month: number): DateInfo[] {
 
 	// Mencari tahu hari apa tanggal pertama (0 = Minggu, 1 = Senin, ... 6 = Sabtu)
 	let startDayOfWeek = firstDayOfMonth.getDay();
-	
+
 	// Konversi hari mulai dari Senin (Senin = 0, Selasa = 1, ... Minggu = 6)
 	// Jika Minggu (0), ubah ke 6. Selain itu, kurangi 1.
 	startDayOfWeek = startDayOfWeek === 0 ? 6 : startDayOfWeek - 1;
@@ -82,7 +82,7 @@ export function getMonthGrid(year: number, month: number): DateInfo[] {
 			grid.push(createDateInfo(nextDate, false, todayString));
 		}
 	}
-	
+
 	// Pastikan minimal ada 6 baris agar grid tidak lompat-lompat tingginya antar bulan
 	while (grid.length < 42) {
 		const lastDate = grid[grid.length - 1].date;

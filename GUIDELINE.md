@@ -22,56 +22,56 @@ Buat `src/lib/types/book.ts`:
 
 ```ts
 export interface Book {
-  id: string;
-  het_id: string | null;
-  title: string;
-  slug: string;
-  image: string;
-  attachment: string;
-  description: string;
-  published_year: string; // format "YYYY-MM-DD"
-  class: string;          // kelas: "6", "7", dst — treat as string/category
-  level: string;          // "SD/MI", "SMP/MTs", dst
-  writer: string;
-  reviewer: string;
-  translator: string;
-  adapter: string;
-  designer: string;
-  cover_designer: string;
-  ilustrator: string;
-  editor: string;
-  aligner: string | null;
-  publisher: string;
-  contributor: string | null;
-  language: string;
-  context: string;
-  subject: string;        // "pjok", dst — kategori mapel
-  format: string;
-  isbn: string;
-  curriculum: string;     // "2023", dst
-  collation: string;
-  type: string;           // "pdf", dst
-  edition: string;
-  unit: string;
-  status: string;         // "publish", dst
-  category: string;       // "buku_sekolah_penggerak", dst
-  book_type: string;      // "buku_siswa", dst
-  version: string | null;
-  price_zone_1: string;
-  price_zone_2: string;
-  price_zone_3: string;
-  price_zone_4: string;
-  price_zone_5A: string;
-  price_zone_5B: string;
-  created_at: string;
-  updated_at: string | null;
-  deleted_at: string | null;
+	id: string;
+	het_id: string | null;
+	title: string;
+	slug: string;
+	image: string;
+	attachment: string;
+	description: string;
+	published_year: string; // format "YYYY-MM-DD"
+	class: string; // kelas: "6", "7", dst — treat as string/category
+	level: string; // "SD/MI", "SMP/MTs", dst
+	writer: string;
+	reviewer: string;
+	translator: string;
+	adapter: string;
+	designer: string;
+	cover_designer: string;
+	ilustrator: string;
+	editor: string;
+	aligner: string | null;
+	publisher: string;
+	contributor: string | null;
+	language: string;
+	context: string;
+	subject: string; // "pjok", dst — kategori mapel
+	format: string;
+	isbn: string;
+	curriculum: string; // "2023", dst
+	collation: string;
+	type: string; // "pdf", dst
+	edition: string;
+	unit: string;
+	status: string; // "publish", dst
+	category: string; // "buku_sekolah_penggerak", dst
+	book_type: string; // "buku_siswa", dst
+	version: string | null;
+	price_zone_1: string;
+	price_zone_2: string;
+	price_zone_3: string;
+	price_zone_4: string;
+	price_zone_5A: string;
+	price_zone_5B: string;
+	created_at: string;
+	updated_at: string | null;
+	deleted_at: string | null;
 }
 
 export interface ApiResponse {
-  status: string;
-  results: Book[];
-  totalSize: string;
+	status: string;
+	results: Book[];
+	totalSize: string;
 }
 ```
 
@@ -120,21 +120,21 @@ State global (`src/lib/stores/books.svelte.ts`) menggunakan class dengan runes:
 
 ```ts
 class BooksStore {
-  data = $state<Book[]>([]);
-  loading = $state(true);
-  error = $state<string | null>(null);
+	data = $state<Book[]>([]);
+	loading = $state(true);
+	error = $state<string | null>(null);
 
-  async load() {
-    this.loading = true;
-    this.error = null;
-    try {
-      this.data = await fetchBooks();
-    } catch (e) {
-      this.error = e instanceof Error ? e.message : "Gagal memuat data";
-    } finally {
-      this.loading = false;
-    }
-  }
+	async load() {
+		this.loading = true;
+		this.error = null;
+		try {
+			this.data = await fetchBooks();
+		} catch (e) {
+			this.error = e instanceof Error ? e.message : 'Gagal memuat data';
+		} finally {
+			this.loading = false;
+		}
+	}
 }
 export const booksStore = new BooksStore();
 ```
@@ -173,15 +173,15 @@ export const booksStore = new BooksStore();
 
 ```ts
 export const fuseOptions: IFuseOptions<Book> = {
-  keys: [
-    { name: "title", weight: 0.5 },
-    { name: "writer", weight: 0.2 },
-    { name: "isbn", weight: 0.15 },
-    { name: "publisher", weight: 0.15 },
-  ],
-  threshold: 0.35,       // toleransi typo sedang
-  ignoreLocation: true,
-  minMatchCharLength: 2,
+	keys: [
+		{ name: 'title', weight: 0.5 },
+		{ name: 'writer', weight: 0.2 },
+		{ name: 'isbn', weight: 0.15 },
+		{ name: 'publisher', weight: 0.15 }
+	],
+	threshold: 0.35, // toleransi typo sedang
+	ignoreLocation: true,
+	minMatchCharLength: 2
 };
 ```
 
@@ -316,8 +316,8 @@ Menampilkan **kapan** buku-buku ditambahkan/dirilis ke sistem, dalam bentuk kale
 2. **[WAJIB]** Buat fungsi murni di `src/lib/table/calendar-utils.ts`:
    ```ts
    export function groupByDate(books: Book[]): Map<string, Book[]> {
-     // key: "YYYY-MM-DD", value: array buku dengan created_at pada tanggal itu
-     // abaikan buku dengan created_at null/invalid, catat di console.warn saat dev saja
+   	// key: "YYYY-MM-DD", value: array buku dengan created_at pada tanggal itu
+   	// abaikan buku dengan created_at null/invalid, catat di console.warn saat dev saja
    }
    ```
 3. **[WAJIB]** Turunan ini (`Map<string, Book[]>`) dihitung dengan `$derived` dari `booksStore.data`, **dihitung sekali**, bukan setiap render kalender pindah bulan.

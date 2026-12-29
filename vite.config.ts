@@ -22,8 +22,14 @@ export default defineConfig({
 	],
 	resolve: {
 		alias: [
-			{ find: /^svelte\/internal$/, replacement: path.resolve(__dirname, 'src/lib/svelte-internal-shim.js') },
-			{ find: /^svelte\/internal\/disclose-version$/, replacement: path.resolve(__dirname, 'src/lib/svelte-internal-shim.js') }
+			{
+				find: /^svelte\/internal$/,
+				replacement: path.resolve(__dirname, 'src/lib/svelte-internal-shim.js')
+			},
+			{
+				find: /^svelte\/internal\/disclose-version$/,
+				replacement: path.resolve(__dirname, 'src/lib/svelte-internal-shim.js')
+			}
 		]
 	}
 });
